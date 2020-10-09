@@ -1,28 +1,27 @@
 # GamePlane
-**通过自定义View实现的Android微信打飞机游戏，支持API Level 8+，如果觉得不错，欢迎大家Star和Fork！**
+**通過自定義View實現的Android微信打飛機遊戲，支持API Level 8+，如果覺得不錯，歡迎大家Star和Fork！ **
 
-游戏说明
+遊戲說明
 ----
 
- 1. 飞机一直发射子弹，用手指滑动可以改变飞机的位置
- 2. 不同的敌机抗击打能力不同，当敌机被击中一定子弹数量时会爆炸，爆炸有动画效果
- 3. 每隔一段时间都会有双发子弹或炸弹等道具奖励
- 4. 获得双发子弹之后，子弹变为双发
- 5. 获得炸弹道具之后，可以通过双击将屏幕内的所有敌机炸毁
+ 1. 飛機一直發射子彈，用手指滑動可以改變飛機的位置
+ 2. 不同的敵機抗擊打能力不同，當敵機被擊中一定子彈數量時會爆炸，爆炸有動畫效果
+ 3. 每隔一段時間都會有雙發子彈或炸彈等道具獎勵
+ 4. 獲得雙發子彈之後，子彈變為雙發
+ 5. 獲得炸彈道具之後，可以通過雙擊將屏幕內的所有敵機炸毀
 
- ![这里写图片描述](https://github.com/iSpring/GamePlane/blob/master/game.png)
+ ![這裡寫圖片描述](https://github.com/iSpring/GamePlane/blob/master/game.png)
 
- ![这里写图片描述](https://github.com/iSpring/GamePlane/blob/master/screenshot.gif)
+ ![這裡寫圖片描述](https://github.com/iSpring/GamePlane/blob/master/screenshot.gif)
 
 
-实现
+實現
 --
 
- - 我们定义了`Sprite`类，即精灵类，游戏中的飞机、子弹、奖励道具等都是继承自该类，我们通过moveTo()、move()等方法控制精灵的位置，通过beforeDraw()、onDraw()、afterDraw()实现相应的绘图逻辑。精灵类及其子类继承如下所示：
- 
-  ![这里写图片描述](https://github.com/iSpring/GamePlane/blob/master/sprite.png)
+ - 我們定義了`Sprite`類，即精靈類，遊戲中的飛機、子彈、獎勵道具等都是繼承自該類，我們通過moveTo()、move()等方法控制精靈的位置，通過beforeDraw() 、onDraw()、afterDraw()實現相應的繪圖邏輯。精靈類及其子類繼承如下所示：
+  ![這裡寫圖片描述](https://github.com/iSpring/GamePlane/blob/master/sprite.png)
 
- - GameView是我们自定义的View类，主要重写了`onDraw()`和`onTouchEvent()`方法。onDraw()源码如下所示：
+ - GameView是我們自定義的View類，主要重寫了`onDraw()`和`onTouchEvent()`方法。 onDraw()源碼如下所示：
 
 	```
 	@Override
@@ -44,16 +43,16 @@
 	}
 	```
 
-    在某一时刻GameView有三种状态：游戏开始STATUS_GAME_STARTED、游戏暂停STATUS_GAME_PAUSED和游戏结束STATUS_GAME_OVER。在不同的状态下我们会调用不同的绘制方法，这几个方法中都会调用方法`postInvalidate()`，这样驱动着View不断重绘，进而不断调用`onDraw()`方法实现游戏的动态效果。关于绘图技巧，可以参见另一篇博文[《Android中Canvas绘图基础详解（附源码下载）》](http://blog.csdn.net/iispring/article/details/49770651)。
+    在某一時刻GameView有三種狀態：遊戲開始STATUS_GAME_STARTED、遊戲暫停STATUS_GAME_PAUSED和遊戲結束STATUS_GAME_OVER。在不同的狀態下我們會調用不同的繪製方法，這幾個方法中都會調用方法`postInvalidate()`，這樣驅動著View不斷重繪，進而不斷調用`onDraw()`方法實現遊戲的動態效果。關於繪圖技巧，可以參見另一篇博文[《Android中Canvas繪圖基礎詳解（附源碼下載）》](http://blog.csdn.net/iispring/article/details/49770651)。
  
- - 我们也重写了GameView的`onTouchEvent()`方法。由于View只支持单击事件，而不支持双击事件，所以我们自己定义了一个`resolveTouchType()`方法，通过这个方法可以合成我们自己想要的事件类型，比如双击事件。我们记录`MotionEvent.ACTION_DOWN`和`MotionEvent.ACTION_UP`的时间，一次单击事件由ACTION_DOWN和ACTION_UP两个事件合成，假设从ACTION_DOWN到ACTION_UP间隔小于200毫秒，我们就认为发生了一次单击事件。一次双击事件由两个点击事件合成，两个单击事件之间小于300毫秒，我们就认为发生了一次双击事件。在触发了双击事件的时候，我们就会触发炸弹，将屏幕内的敌机都炸毁。当处于ACTION_MOVE状态时，我们就通过`event.getX()`和`event.getY()`改变战斗机的位置。关于`MotionEvent`的详细信息可以参另一篇博文[《Android中TouchEvent触摸事件机制》](http://blog.csdn.net/iispring/article/details/50364126)。
+ - 我們也重寫了GameView的`onTouchEvent()`方法。由於View只支持單擊事件，而不支持雙擊事件，所以我們自己定義了一個`resolveTouchType()`方法，通過這個方法可以合成我們自己想要的事件類型，比如雙擊事件。我們記錄`MotionEvent.ACTION_DOWN`和`MotionEvent.ACTION_UP`的時間，一次單擊事件由ACTION_DOWN和ACTION_UP兩個事件合成，假設從ACTION_DOWN到ACTION_UP間隔小於200毫秒，我們就認為發生了一次單擊事件。一次雙擊事件由兩個點擊事件合成，兩個單擊事件之間小於300毫秒，我們就認為發生了一次雙擊事件。在觸發了雙擊事件的時候，我們就會觸發炸彈，將屏幕內的敵機都炸毀。當處於ACTION_MOVE狀態時，我們就通過`event.getX()`和`event.getY()`改變戰鬥機的位置。關於`MotionEvent`的詳細信息可以參另一篇博文[《Android中TouchEvent觸摸事件機制》](http://blog.csdn.net/iispring/article/details/50364126)。
  
- - 我们还为GameView提供了start()、pause()、resume()和destroy()等方法，使其具备类似于Activity的生命周期，方便在Activity中对GameView进行状态管理。
+ - 我們還為GameView提供了start()、pause()、resume()和destroy()等方法，使其具備類似於Activity的生命週期，方便在Activity中對GameView進行狀態管理。
  
- - 小敌机类，体积小，抗打击能力低；中敌机类，体积中等，抗打击能力中等；大敌机类，体积大，抗打击能力强。当敌机销毁的时候，我们使用了爆炸效果，使用了如下的图片：
-  ![这里写图片描述](http://img.blog.csdn.net/20160724162747852)
+ - 小敵機類，體積小，抗打擊能力低；中敵機類，體積中等，抗打擊能力中等；大敵機類，體積大，抗打擊能力強。當敵機銷毀的時候，我們使用了爆炸效果，使用瞭如下的圖片：
+  ![這裡寫圖片描述](http://img.blog.csdn.net/20160724162747852)
   
-  这张图片演示了爆炸从开始到结束14个阶段的效果图，我们用两帧绘制爆炸的一个阶段，这样完整绘制一个爆炸效果需要28帧，在绘制完最后一个阶段之后，`Explosion`类会销毁自己。
+  這張圖片演示了爆炸從開始到結束14個階段的效果圖，我們用兩幀繪製爆炸的一個階段，這樣完整繪製一個爆炸效果需要28幀，在繪製完最後一個階段之後，`Explosion`類會銷毀自己。
    
 
-**如果觉得不错，欢迎大家Star和Fork！**
+**如果覺得不錯，歡迎大家Star和Fork！ **
